@@ -5,12 +5,32 @@
 # El sistema responde con frases precargadas y permite
 # registrar nuevo conocimiento si no encuentra coincidencia.
 
-# Base de conocimiento inicial
-base_conocimiento = {
-    "hola": "¡Hola! ¿Cómo estás?",
-    "como estas": "Estoy bien, gracias por preguntar. ¿Y tú?",
-    "de que te gustaria hablar": "Podemos hablar de tecnología, sistemas expertos o lo que quieras."
-}
+import json
+import os
+
+ARCHIVO_CONOCIMIENTO = "base_conocimiento.json"
+
+# --- Funciones para persistencia ---
+def cargar_conocimiento():
+    """Carga la base de conocimiento desde un archivo JSON, o crea la inicial si no existe."""
+    if os.path.exists(ARCHIVO_CONOCIMIENTO):
+        with open(ARCHIVO_CONOCIMIENTO, "r", encoding="utf-8") as f:
+            return json.load(f)
+    else:
+        # Base inicial si no existe el archivo
+        return {
+            "hola": "¡Hola! ¿Cómo estás?",
+            "como estas": "Estoy bien, gracias por preguntar. ¿Y tú?",
+            "de que te gustaria hablar": "Podemos hablar de tecnología, sistemas expertos o lo que quieras."
+        }
+
+def guardar_conocimiento():
+    """Guarda la base de conocimiento en un archivo JSON."""
+    with open(ARCHIVO_CONOCIMIENTO, "w", encoding="utf-8") as f:
+        json.dump(base_conocimiento, f, ensure_ascii=False, indent=4)
+
+# --- Base de conocimiento (se carga desde archivo o inicial) ---
+base_conocimiento = cargar_conocimiento()
 
 def normalizar_texto(texto):
     """
@@ -27,6 +47,7 @@ def adquirir_conocimiento(pregunta):
     print(f"No sé cómo responder a: '{pregunta}' 🤔")
     nueva_respuesta = input("Por favor, ingresa la respuesta que debo aprender: ")
     base_conocimiento[normalizar_texto(pregunta)] = nueva_respuesta
+    guardar_conocimiento()  # Guardamos inmediatamente
     print("¡Gracias! He aprendido algo nuevo. ✅")
 
 def chat():
